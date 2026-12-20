@@ -1,0 +1,8 @@
+__pycache__/
+*.py[cod]
+.env
+secrets.yaml
+.storage/
+*.log
+*.tar.gz
+*.zip

@@ -1,0 +1,18 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Connexion à FamilyWall",
+        "description": "Connectez votre compte FamilyWall pour synchroniser le calendrier familial, les courses et les tâches. La vérification initiale est en lecture seule.",
+        "data": {"email": "Adresse e-mail", "password": "Mot de passe"}
+      },
+      "reauth_confirm": {
+        "title": "Reconnecter FamilyWall",
+        "description": "Saisissez les identifiants du même compte familial.",
+        "data": {"email": "Adresse e-mail", "password": "Mot de passe"}
+      }
+    },
+    "error": {"invalid_auth": "Identifiants refusés", "cannot_connect": "Impossible de joindre FamilyWall", "wrong_family": "Ce compte appartient à une autre famille"},
+    "abort": {"already_configured": "Cette famille est déjà configurée", "reauth_successful": "FamilyWall reconnecté"}
+  }
+}

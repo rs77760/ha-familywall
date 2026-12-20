@@ -1,0 +1,11 @@
+{
+  "domain": "familywall",
+  "name": "FamilyWall",
+  "version": "0.1.0",
+  "config_flow": true,
+  "integration_type": "service",
+  "iot_class": "cloud_polling",
+  "documentation": "https://www.familywall.com/",
+  "codeowners": [],
+  "requirements": []
+}
