@@ -1,0 +1,67 @@
+change_event:
+  name: Change FamilyWall event
+  description: Create, update or delete an event in the connected FamilyWall family.
+  fields:
+    action:
+      name: Action
+      description: Choose the event operation.
+      required: true
+      selector:
+        select:
+          options:
+            - create
+            - update
+            - delete
+    uid:
+      name: Event ID
+      description: Required when updating or deleting an existing event.
+      selector:
+        text:
+    summary:
+      name: Title
+      description: Event title for creation or modification.
+      selector:
+        text:
+    old_start:
+      name: Original start
+      description: Original event start in ISO 8601 format with a timezone. For creation, use the new start.
+      required: true
+      selector:
+        text:
+    old_end:
+      name: Original end
+      description: Original event end in ISO 8601 format with a timezone. For creation, use the new end.
+      required: true
+      selector:
+        text:
+    new_start:
+      name: New start
+      description: New event start in ISO 8601 format with a timezone. For deletion, use the original start.
+      required: true
+      selector:
+        text:
+    new_end:
+      name: New end
+      description: New event end in ISO 8601 format with a timezone. For deletion, use the original end.
+      required: true
+      selector:
+        text:
+    location:
+      name: Location
+      selector:
+        text:
+    description:
+      name: Description
+      selector:
+        text:
+          multiline: true
+    all_day:
+      name: All day
+      default: false
+      selector:
+        boolean:
+    attendees:
+      name: Attendees
+      description: List of exact FamilyWall member names.
+      selector:
+        object:
