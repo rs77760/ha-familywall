@@ -85,3 +85,7 @@ For a bug report, include the Home Assistant version, integration version and re
 ### Marketplace installation
 
 The badge above opens this repository in Home Assistant 2026.11 or later. Add it as a custom repository if needed; manual installation remains available. See the [Marketplace documentation](https://www.home-assistant.io/integrations/marketplace/).
+
+---
+
+Les logos et marques appartiennent à leurs titulaires respectifs et servent à identifier les produits compatibles. / Logos and trademarks belong to their respective owners and identify compatible products.
