@@ -1,11 +1,20 @@
 {
   "domain": "familywall",
   "name": "FamilyWall",
-  "version": "0.1.0",
+  "categories": [
+    "productivity_information.calendars_todos"
+  ],
+  "codeowners": [
+    "@rs77760"
+  ],
   "config_flow": true,
+  "connectivity": [
+    "cloud"
+  ],
+  "documentation": "https://github.com/rs77760/ha-familywall",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "documentation": "https://www.familywall.com/",
-  "codeowners": [],
-  "requirements": []
+  "issue_tracker": "https://github.com/rs77760/ha-familywall/issues",
+  "requirements": [],
+  "version": "0.1.0"
 }
