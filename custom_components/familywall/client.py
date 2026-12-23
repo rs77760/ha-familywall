@@ -2,6 +2,8 @@
 from __future__ import annotations
 
 import asyncio
+import re
+import uuid
 from time import monotonic
 from datetime import datetime, timedelta, timezone
 
@@ -90,7 +92,7 @@ class FamilyWallClient:
         self.username = username
         self._password = password
         self._session = aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=25))
-        self._csrf = None
+        self._authorization = None
         self.lock = asyncio.Lock()
         self.family = None
         self._event_cache = None
@@ -100,8 +102,8 @@ class FamilyWallClient:
 
     async def _request(self, endpoint, fields):
         headers = {"Content-Type": "application/x-www-form-urlencoded; charset=UTF-8"}
-        if self._csrf:
-            headers["tokencsrf"] = self._csrf
+        if self._authorization:
+            headers["Authorization"] = self._authorization
         try:
             async with self._session.post(f"{API}/{endpoint}", data={"partnerScope": "Family", **fields}, headers=headers, allow_redirects=False) as response:
                 if response.status in (401, 403):
@@ -117,23 +119,33 @@ class FamilyWallClient:
         return unwrap(payload, endpoint)
 
     async def _login(self):
-        self._csrf = None
+        self._authorization = None
         self._session.cookie_jar.clear()
         try:
-            payload = await self._request("log2in", {"transactional": "true", "a00identifier": self.username, "a00password": self._password, "a00generateAutologinToken": "true", "a01call": "log2get"})
-        except SessionExpired as err:
-            raise AuthenticationError("Connexion FamilyWall refusée") from err
-        if not isinstance(payload, dict) or not payload.get("tokenCsrf"):
-            raise AuthenticationError("Connexion FamilyWall refusée")
-        self._csrf = payload["tokenCsrf"]
+            async with self._session.get("https://www.familywall.com/config/fiz_config.js", allow_redirects=False) as response:
+                response.raise_for_status()
+                config = await response.text()
+        except (aiohttp.ClientError, TimeoutError) as err:
+            raise FamilyWallError("Configuration web FamilyWall inaccessible") from err
+        match = re.search(r'BASIC_AUTHORIZATION:\s*"(Basic [A-Za-z0-9+/=]+)"', config)
+        if not match:
+            raise FamilyWallError("Configuration web FamilyWall non reconnue")
+        self._authorization = match.group(1)
+        try:
+            payload = await self._request("log2generateaccesstokenbypassword", {"transactional": "true", "a00identifier": self.username, "a00password": self._password, "a00tokentype": "Bearer", "a00deviceId": "homeassistant-" + uuid.uuid5(uuid.NAMESPACE_URL, self.username).hex})
+        finally:
+            self._authorization = None
+        if not isinstance(payload, dict) or not payload.get("access_token") or str(payload.get("token_type", "")).lower() != "bearer":
+            raise FamilyWallError("FamilyWall : jeton Bearer absent")
+        self._authorization = "Bearer " + payload["access_token"]
 
     async def _call(self, endpoint, fields, *, write=False):
-        if not self._csrf:
+        if not self._authorization:
             await self._login()
         try:
             return await self._request(endpoint, fields)
         except SessionExpired:
-            self._csrf = None
+            self._authorization = None
             if write:
                 raise FamilyWallError("Session expirée pendant la modification ; vérifiez FamilyWall avant de réessayer") from None
             await self._login()
